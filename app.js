@@ -1111,8 +1111,9 @@ class QuizApp {
         const storedStreak = parseInt(localStorage.getItem('lifeuk_streak') || '0', 10);
         const streak = Number.isFinite(storedStreak) ? storedStreak : 0;
 
-        const today = new Date().toDateString();
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        const now = new Date();
+        const today = now.toDateString();
+        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1).toDateString();
 
         if (lastPractice === today) {
             return; // Already recorded today's practice — nothing to do
