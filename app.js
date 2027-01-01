@@ -1376,6 +1376,7 @@ class QuizApp {
     // ==================== KEYBOARD NAVIGATION ====================
 
     handleKeyboard(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (this.currentTab !== 'practice' && this.currentTab !== 'review') return;
 
         const isReview = this.currentTab === 'review';
