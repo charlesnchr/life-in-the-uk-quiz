@@ -28,6 +28,7 @@ class QuizApp {
         this.reviewIndex = 0;
         this.reviewCorrect = 0;
         this.reviewTotal = 0;
+        this.reviewAnswered = false;
         this.currentReviewMode = 'failed';
         this.reviewSelectedOptions = [];
 
@@ -643,7 +644,7 @@ class QuizApp {
         }
 
         const question = this.reviewQueue[this.reviewIndex];
-        this.answered = false;
+        this.reviewAnswered = false;
         this.reviewSelectedOptions = [];
         this.questionShownAt = Date.now();
 
@@ -681,7 +682,7 @@ class QuizApp {
     }
 
     selectReviewOption(selectedIndex, question) {
-        if (this.answered) return;
+        if (this.reviewAnswered) return;
 
         const isMultiSelect = question.correct.length > 1;
         const optionBtns = document.querySelectorAll('#review-options-container .option-btn');
@@ -711,7 +712,7 @@ class QuizApp {
     }
 
     submitReviewAnswer(question) {
-        this.answered = true;
+        this.reviewAnswered = true;
         this.reviewTotal++;
         const responseTimeMs = this.getResponseTimeMs();
 
@@ -1380,20 +1381,24 @@ class QuizApp {
         if (this.currentTab !== 'practice' && this.currentTab !== 'review') return;
 
         const isReview = this.currentTab === 'review';
+        const question = isReview ? this.reviewQueue[this.reviewIndex] : this.sessionQuestions[this.currentIndex];
+        if (!question) return;
+
+        const answered = isReview ? this.reviewAnswered : this.answered;
         const container = isReview ? 'review-options-container' : 'options-container';
         const optionBtns = document.querySelectorAll(`#${container} .option-btn`);
 
         const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4, 'f': 5 };
         const key = e.key.toLowerCase();
 
-        if (keyMap.hasOwnProperty(key) && !this.answered) {
+        if (keyMap.hasOwnProperty(key) && !answered) {
             const index = keyMap[key];
             if (index < optionBtns.length) {
                 optionBtns[index].click();
             }
         }
 
-        if ((e.key === 'Enter' || e.key === ' ') && this.answered) {
+        if ((e.key === 'Enter' || e.key === ' ') && answered) {
             e.preventDefault();
             if (isReview) {
                 this.nextReviewCard();
